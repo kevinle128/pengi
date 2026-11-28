@@ -2,7 +2,7 @@
 
 Pick your agent below. Not listed? Most agents read [`AGENTS.md`](AGENTS.md): copy it into your project, or ask your agent to install [`skills/pengi/SKILL.md`](skills/pengi/SKILL.md) as a skill. Which files map to which agent: [Agent portability](docs/agent-portability.md).
 
-The Claude Code and Codex plugins (and the Cursor hooks) run two tiny Node.js lifecycle hooks, so `node` needs to be on your PATH (note for Nix/nvm users: it must be on the non-interactive shell's PATH). If it isn't, the skills still work, but every hook call shows a harmless `node: command not found` error; installing Node (or putting it on that PATH) makes it go away.
+The Claude Code and Codex plugins (and the Cursor and Antigravity CLI hooks) run two tiny Node.js lifecycle hooks, so `node` needs to be on your PATH (note for Nix/nvm users: it must be on the non-interactive shell's PATH). If it isn't, the skills still work, but every hook call shows a harmless `node: command not found` error; installing Node (or putting it on that PATH) makes it go away.
 
 ## Claude Code
 
@@ -118,9 +118,23 @@ For full plugin-tier support (automatic mode activation + ruleset injection on e
 
 ```bash
 agy plugin install https://github.com/anhle128/pengi
+node ~/.gemini/config/plugins/pengi/scripts/agy-hooks.js install
 ```
 
-Installs the bundled skills, and Antigravity turns the `/pengi` commands into skills as well, so you [call them as slash commands](https://www.antigravity.google/docs/skills#slash-command-conversion) such as `/pengi-review`. No lifecycle hooks, so levels don't persist. For the always-on ruleset, copy [`AGENTS.md`](AGENTS.md) into your project; Antigravity [reads it as workspace rules](https://www.antigravity.google/docs/rules). Install verified with Antigravity CLI 1.3.3.
+Or from a git clone:
+
+```bash
+git clone https://github.com/anhle128/pengi
+node pengi/scripts/agy-hooks.js install
+```
+
+Add `--project` to write `<project>/.agents/hooks.json` instead of `~/.gemini/config/hooks.json`. The installer merges a `pengi` group into that file and leaves every other group untouched. The entries run `node` from that checkout, so leave it where it is or re-run the install after moving it.
+
+The plugin also installs the bundled skills, and Antigravity turns the `/pengi` commands into skills, so you [call them as slash commands](https://www.antigravity.google/docs/skills#slash-command-conversion) such as `/pengi-review`. The hooks wire `SessionStart` (default-level ruleset) and `PreInvocation` on the first model call of a turn (`invocationNum` 0, prompt from `lastUserInput`). Send `/pengi lite`, `/pengi full`, `/pengi ultra` or `/pengi off` as a plain message to switch the level; `/pengi` reports it. Later model calls in the same turn (`invocationNum` > 0) are ignored.
+
+Antigravity has no `SubagentStart` event, so subagents do not get hook-injected pengi rules and `pengi_SUBAGENT_MATCHER` has no effect. There is no `UserPromptSubmit`. `SessionStart` carries no `source` field for compaction or resume; the `injectSteps` `systemMessage` still persists in the conversation trajectory. [`AGENTS.md`](AGENTS.md) remains the instruction-only workspace-rule option; Antigravity [reads it as workspace rules](https://www.antigravity.google/docs/rules).
+
+Uninstall the hooks with `node ~/.gemini/config/plugins/pengi/scripts/agy-hooks.js uninstall` (or `node pengi/scripts/agy-hooks.js uninstall` from a clone; add `--project` for a project-level install), then remove the plugin with `agy plugin uninstall pengi`.
 
 ## Hermes Agent
 
@@ -237,6 +251,7 @@ Jules (Google) reads `AGENTS.md` from the repository root, which this repo ships
 | Oh My Pi (omp) | `omp plugin uninstall pengi@pengi`, then `omp plugin marketplace remove pengi` |
 | OpenCode | `opencode plugin remove @anhle128/pengi` |
 | Cursor hooks | `node scripts/cursor-hooks.js uninstall` (add `--project` for a project-level install); removes only pengi's entries from `hooks.json` |
+| Antigravity CLI hooks | `node scripts/agy-hooks.js uninstall` (add `--project` for a project-level install); removes only pengi's entries from `hooks.json`. Plugin files: `agy plugin uninstall pengi` |
 | Cursor rule / Windsurf / Cline / Qoder / etc. | Delete the copied rule file |
 
-These remove the plugin's own files. They leave behind a small amount of state pengi writes outside the plugin folder: the mode flag (`~/.claude/.pengi-active`, or `~/.cursor/.pengi-active` for Cursor), `~/.config/pengi/config.json`, the statusline script copy (`~/.claude/pengi-statusline.sh` or `.ps1`), pengi's entries in `~/.cursor/hooks.json`, and (if you accepted the setup nudge) a `statusLine` entry in `~/.claude/settings.json`. Until they are removed, the statusline badge keeps showing the last mode. Run `node scripts/uninstall.js` to clean those up too. **Run it before the host remove command above**: the script is itself a plugin file, so removing the plugin first deletes it (or run it from a separate clone of this repo). It only removes the statusLine entry if it points at pengi's own script, so a statusline you set up yourself is left untouched.
+These remove the plugin's own files. They leave behind a small amount of state pengi writes outside the plugin folder: the mode flag (`~/.claude/.pengi-active`, `~/.cursor/.pengi-active` for Cursor, or `~/.gemini/config/.pengi-active` for Antigravity CLI), `~/.config/pengi/config.json`, the statusline script copy (`~/.claude/pengi-statusline.sh` or `.ps1`), pengi's entries in `~/.cursor/hooks.json` and `~/.gemini/config/hooks.json`, and (if you accepted the setup nudge) a `statusLine` entry in `~/.claude/settings.json`. Until they are removed, the statusline badge keeps showing the last mode. Run `node scripts/uninstall.js` to clean those up too. **Run it before the host remove command above**: the script is itself a plugin file, so removing the plugin first deletes it (or run it from a separate clone of this repo). It only removes the statusLine entry if it points at pengi's own script, so a statusline you set up yourself is left untouched.

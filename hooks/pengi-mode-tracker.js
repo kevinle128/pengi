@@ -10,6 +10,7 @@ const {
   clearMode,
   cursorRuleNotice,
   cursorRulePath,
+  isAntigravity,
   isCodeBuddy,
   isCodex,
   isCopilot,
@@ -118,7 +119,12 @@ function finish() {
   try {
     // Strip UTF-8 BOM some shells prepend when piping (breaks JSON.parse)
     const data = JSON.parse(input.replace(/^\uFEFF/, ''));
-    const prompt = (data.prompt || '').trim().toLowerCase();
+    // agy fires PreInvocation again after each tool call in the same turn.
+    if (isAntigravity && Number(data.invocationNum) > 0) return;
+    const rawPrompt = isAntigravity
+      ? (typeof data.lastUserInput === 'string' ? data.lastUserInput : data.prompt)
+      : data.prompt;
+    const prompt = (rawPrompt || '').trim().toLowerCase();
 
     if (isCodex) {
       handleCodex(data, prompt);
@@ -171,7 +177,7 @@ function finish() {
         // `/pengi band [on|off]` shows or hides the band above the Claude Code
         // prompt (hooks/band reads this flag). It outlives the session; absent = shown.
         // Other hosts have no band, so there the word stays an unknown argument.
-        if (arg === 'band' && !isCopilot && !isCodex && !isQoder && !isCodeBuddy && !isCursor) {
+        if (arg === 'band' && !isCopilot && !isCodex && !isQoder && !isCodeBuddy && !isCursor && !isAntigravity) {
           // `/pengi band import`: past sessions into the board, in the background, so the prompt
           // is answered right away while the transcripts are read. Detached, it outlives this hook's
           // process.exit below.
@@ -237,7 +243,7 @@ function finish() {
           writeHookOutput(
             'UserPromptSubmit',
             mode,
-            (isCodex || isCursor) ? header + '\n\n' + getpengiInstructions(mode) : header,
+            (isCodex || isCursor || isAntigravity) ? header + '\n\n' + getpengiInstructions(mode) : header,
           );
         }
       } else if (mode === 'off') {

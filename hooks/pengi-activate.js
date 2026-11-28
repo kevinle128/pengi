@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // pengi — Claude Code SessionStart activation hook (also Codex, Copilot,
-// Grok, CodeBuddy and Cursor sessionStart)
+// Grok, CodeBuddy, Cursor sessionStart and Antigravity SessionStart)
 //
 // Runs on every session start:
 //   1. Writes flag file at $CLAUDE_CONFIG_DIR/.pengi-active (defaults to ~/.claude; statusline reads this)
@@ -17,6 +17,7 @@ const {
   clearMode,
   cursorRuleNotice,
   cursorRulePath,
+  isAntigravity,
   isCodeBuddy,
   isCodex,
   isCopilot,
@@ -29,7 +30,7 @@ const {
 const claudeDir = getClaudeDir();
 const settingsPath = path.join(claudeDir, 'settings.json');
 
-function activate(mode) {
+function activate(mode, mapRoot) {
   // "off" mode — skip activation entirely, don't write flag or emit rules
   if (mode === 'off') {
     clearMode();
@@ -64,15 +65,19 @@ function activate(mode) {
   // 2b. Codebase map: what already exists, so "reuse first" costs no search. Fail open: the map
   // gets 3 s, well inside the 15 s hook limit, so a stalled map never costs the rules (#1079, #1157).
   // shortcut: a map slower than 3 s is still dropped; a cached per-repo map would lift that if it shows up.
-  if (mode !== 'review' && process.env.pengi_MAP !== '0') try {
-    const map = execFileSync(process.execPath, [path.join(__dirname, 'pengi-map.js')], {
+  // agy's cwd is the hooks.json directory, so an empty map root must not be indexed.
+  if (mode !== 'review' && process.env.pengi_MAP !== '0' && (!isAntigravity || mapRoot)) try {
+    const mapArgs = [path.join(__dirname, 'pengi-map.js')];
+    // agy runs the hook from the hooks.json directory, not the project.
+    if (mapRoot) mapArgs.push(mapRoot);
+    const map = execFileSync(process.execPath, mapArgs, {
       encoding: 'utf8', timeout: 3000, maxBuffer: 64 * 1024, stdio: ['ignore', 'pipe', 'ignore'],
     }).trimEnd();
     if (map) output += '\n\n' + map;
   } catch (e) { /* no map */ }
 
   // 3. Detect missing statusline config — nudge Claude to help set it up
-  if (!isCodex && !isCopilot && !isCursor && !isCodeBuddy) try {
+  if (!isCodex && !isCopilot && !isCursor && !isCodeBuddy && !isAntigravity) try {
     const isWindows = process.platform === 'win32';
     let statusCommand = null;
     if (fs.existsSync(settingsPath)) {
@@ -201,7 +206,10 @@ function finish() {
     return;
   }
   const source = payload && payload.source;
-  activate(source === 'compact' ? (readMode() || 'off') : getDefaultMode());
+  const mapRoot = isAntigravity && payload
+    ? (payload.cwd || (Array.isArray(payload.workspacePaths) && payload.workspacePaths[0]) || undefined)
+    : undefined;
+  activate(source === 'compact' ? (readMode() || 'off') : getDefaultMode(), mapRoot);
 }
 
 process.stdin.setEncoding('utf8');
