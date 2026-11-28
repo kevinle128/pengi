@@ -20,4 +20,12 @@ test('npm package ships the advertised cleanup script', () => {
     fs.existsSync(path.join(root, 'scripts', 'uninstall.js')),
     'scripts/uninstall.js is listed in files but missing on disk',
   );
+  assert.ok(
+    pkg.files.includes('scripts/agy-hooks.js'),
+    'package.json "files" must include scripts/agy-hooks.js',
+  );
+  assert.ok(
+    fs.existsSync(path.join(root, 'scripts', 'agy-hooks.js')),
+    'scripts/agy-hooks.js is listed in files but missing on disk',
+  );
 });

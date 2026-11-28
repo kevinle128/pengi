@@ -1,0 +1,18 @@
+{
+  "pengi": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node \"pengi_DIR/hooks/pengi-activate.js\" --antigravity",
+        "timeout": 15
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node \"pengi_DIR/hooks/pengi-mode-tracker.js\" --antigravity",
+        "timeout": 15
+      }
+    ]
+  }
+}

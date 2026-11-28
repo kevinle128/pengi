@@ -68,6 +68,22 @@ const cursorDir = path.join(home, '.cursor');
 fs.mkdirSync(cursorDir, { recursive: true });
 const cursorFlagPath = path.join(cursorDir, '.pengi-active');
 fs.writeFileSync(cursorFlagPath, 'lite');
+const geminiConfig = path.join(home, '.gemini', 'config');
+const geminiModes = path.join(geminiConfig, 'pengi-modes');
+fs.mkdirSync(geminiModes, { recursive: true });
+const agyFlagPath = path.join(geminiConfig, '.pengi-active');
+fs.writeFileSync(agyFlagPath, 'ultra');
+fs.writeFileSync(path.join(geminiModes, 'abc'), 'full');
+const agyHooksPath = path.join(geminiConfig, 'hooks.json');
+const agyMemory = { enabled: false, PreToolUse: [{ matcher: '.*', hooks: [{ type: 'command', command: 'echo mem' }] }] };
+fs.writeFileSync(agyHooksPath, JSON.stringify({
+  'agent-memory': agyMemory,
+  pengi: {
+    SessionStart: [{ type: 'command', command: 'node "/p/pengi/hooks/pengi-activate.js" --antigravity', timeout: 15 }],
+    PreInvocation: [{ type: 'command', command: 'node "/p/pengi/hooks/pengi-mode-tracker.js" --antigravity', timeout: 15 }],
+  },
+}));
+
 const cursorHooksPath = path.join(cursorDir, 'hooks.json');
 fs.writeFileSync(cursorHooksPath, JSON.stringify({
   version: 1,
@@ -95,6 +111,13 @@ assert.equal(fs.existsSync(qoderCustomFlagPath), true, 'default Qoder uninstall 
 assert.equal(fs.existsSync(nudgeFlagPath), false, 'statusline nudge flag must be removed');
 assert.equal(fs.existsSync(configPath), false, 'config file must be removed');
 assert.equal(fs.existsSync(cursorFlagPath), false, 'Cursor mode flag must be removed');
+assert.equal(fs.existsSync(agyFlagPath), false, 'Antigravity mode flag must be removed');
+assert.equal(fs.existsSync(geminiModes), false, 'Antigravity per-project mode flags must be removed');
+assert.deepEqual(
+  JSON.parse(fs.readFileSync(agyHooksPath, 'utf8')),
+  { 'agent-memory': agyMemory },
+  "only pengi's entries may leave ~/.gemini/config/hooks.json",
+);
 assert.equal(fs.existsSync(statuslineCopyPath), false, 'statusline script copy must be removed (#1032)');
 assert.equal(fs.existsSync(statuslinePs1CopyPath), false, 'statusline .ps1 copy must be removed (#1032)');
 assert.deepEqual(
@@ -193,6 +216,41 @@ assert.equal(
   fs.readFileSync(cursorHooksPath, 'utf8'),
   malformedHooks,
   'malformed hooks.json must be left unchanged',
+);
+
+const malformedAgy = '{ "pengi": { broken';
+fs.writeFileSync(agyHooksPath, malformedAgy);
+
+result = runUninstall(env);
+assert.equal(result.status, 0, result.stderr);
+assert.ok(
+  /gemini\/config\/hooks\.json is malformed/.test(result.stdout + result.stderr),
+  'must warn that the Antigravity hook entries could not be removed',
+);
+assert.equal(
+  fs.readFileSync(agyHooksPath, 'utf8'),
+  malformedAgy,
+  'malformed Antigravity hooks.json must be left unchanged',
+);
+
+// Valid JSON with a rejected shape must not abort later cleanup.
+const invalidAgy = '{"pengi":{"enabled":"yes"}}';
+fs.writeFileSync(agyHooksPath, invalidAgy);
+fs.writeFileSync(settingsPath, JSON.stringify({
+  statusLine: { type: 'command', command: 'bash /some/path/pengi-statusline.sh' },
+}));
+
+result = runUninstall(env);
+assert.equal(result.status, 0, result.stderr);
+assert.ok(
+  /gemini\/config\/hooks\.json is malformed/.test(result.stdout + result.stderr),
+  'must warn that the structurally invalid Antigravity hooks.json was left in place',
+);
+assert.equal(fs.readFileSync(agyHooksPath, 'utf8'), invalidAgy);
+assert.equal(
+  JSON.parse(fs.readFileSync(settingsPath, 'utf8')).statusLine,
+  undefined,
+  'statusLine cleanup must still run after a structurally invalid hooks.json',
 );
 
 // Running on an already-clean machine must not throw.

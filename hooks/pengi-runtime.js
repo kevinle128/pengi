@@ -17,20 +17,23 @@ function isVsCodeCopilotRoot(pluginRoot) {
     pluginRoot.toLowerCase().includes('.vscode');
 }
 
-const isCopilot = Boolean(process.env.COPILOT_PLUGIN_DATA) ||
-  isVsCodeCopilotRoot(process.env.CLAUDE_PLUGIN_ROOT);
-const isCodex = !isCopilot && Boolean(process.env.PLUGIN_DATA);
-const isQoder = !isCopilot && !isCodex && Boolean(process.env.QODER_SESSION_ID);
+// Antigravity CLI passes --antigravity on the hook command. Check it before
+// env-based hosts: a shell can leak PLUGIN_DATA or CURSOR_VERSION into agy.
+const isAntigravity = process.argv.includes('--antigravity');
+const isCopilot = !isAntigravity && (Boolean(process.env.COPILOT_PLUGIN_DATA) ||
+  isVsCodeCopilotRoot(process.env.CLAUDE_PLUGIN_ROOT));
+const isCodex = !isAntigravity && !isCopilot && Boolean(process.env.PLUGIN_DATA);
+const isQoder = !isAntigravity && !isCopilot && !isCodex && Boolean(process.env.QODER_SESSION_ID);
 // CodeBuddy (#854) loads the Claude-format plugin and sets CLAUDE_PLUGIN_ROOT
 // too, but adds CODEBUDDY_PLUGIN_ROOT only for its own plugin hook processes.
-const isCodeBuddy = !isCopilot && !isCodex && !isQoder && Boolean(process.env.CODEBUDDY_PLUGIN_ROOT);
+const isCodeBuddy = !isAntigravity && !isCopilot && !isCodex && !isQoder && Boolean(process.env.CODEBUDDY_PLUGIN_ROOT);
 // Cursor (#817): CURSOR_VERSION is set only in the environment Cursor builds
 // for hook processes (Cursor 3.20.17 assigns it in exactly one place, the hook
 // env builder), so it never leaks into a Claude Code session running inside
 // Cursor's terminal. Cursor also sets it when it runs a Claude-format plugin's
 // hooks next to CLAUDE_PLUGIN_ROOT, and it needs Cursor-shaped JSON either
 // way, so this check comes after the hosts with their own data dirs.
-const isCursor = !isCopilot && !isCodex && !isQoder && !isCodeBuddy && Boolean(process.env.CURSOR_VERSION);
+const isCursor = !isAntigravity && !isCopilot && !isCodex && !isQoder && !isCodeBuddy && Boolean(process.env.CURSOR_VERSION);
 
 let stateDir = getClaudeDir();
 if (isCodex) stateDir = process.env.PLUGIN_DATA;
@@ -40,6 +43,7 @@ if (isCopilot) stateDir = process.env.COPILOT_PLUGIN_DATA || getClaudeDir();
 if (isQoder) stateDir = getQoderDir();
 if (isCodeBuddy) stateDir = process.env.CODEBUDDY_CONFIG_DIR || path.join(os.homedir(), '.codebuddy');
 if (isCursor) stateDir = path.join(os.homedir(), '.cursor');
+if (isAntigravity) stateDir = path.join(os.homedir(), '.gemini', 'config');
 
 const statePath = path.join(stateDir, STATE_FILE);
 
@@ -106,11 +110,28 @@ function cursorRuleNotice(rule) {
 
 // Synchronous: every hook calls process.exit() right after this, and on macOS a pipe
 // write is async, so a pending write died with the process (#1043).
+let emitted = false;
 function writeOut(text) {
   fs.writeSync(1, text);
+  emitted = true;
+}
+
+// agy treats empty stdout as a failed hook, including off mode and ignored turns.
+if (isAntigravity) {
+  process.on('exit', () => {
+    if (!emitted) {
+      try { fs.writeSync(1, '{}'); } catch (e) {}
+    }
+  });
 }
 
 function writeHookOutput(event, mode, context = '') {
+  if (isAntigravity) {
+    writeOut(JSON.stringify(context
+      ? { injectSteps: [{ systemMessage: { systemMessage: context } }] }
+      : {}));
+    return;
+  }
   if (isCopilot) {
     // Copilot reads additionalContext on SessionStart; ignores output elsewhere.
     writeOut(JSON.stringify(
@@ -174,6 +195,7 @@ module.exports = {
   clearMode,
   cursorRuleNotice,
   cursorRulePath,
+  isAntigravity,
   isCodeBuddy,
   isCodex,
   isCopilot,
