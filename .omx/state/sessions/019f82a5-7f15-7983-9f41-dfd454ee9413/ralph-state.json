@@ -1,0 +1,12 @@
+{
+  "active": true,
+  "mode": "ralph",
+  "current_phase": "starting",
+  "started_at": "2026-07-21T11:02:22.303Z",
+  "updated_at": "2026-07-21T11:02:22.303Z",
+  "session_id": "019f82a5-7f15-7983-9f41-dfd454ee9413",
+  "thread_id": "019f82a5-7f15-7983-9f41-dfd454ee9413",
+  "turn_id": "019f843b-8c0c-7aa3-99c1-f988046d2658",
+  "iteration": 0,
+  "max_iterations": 50
+}

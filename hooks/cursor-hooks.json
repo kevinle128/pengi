@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node \"pengi_DIR/hooks/pengi-activate.js\"",
+        "timeout": 15
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "node \"pengi_DIR/hooks/pengi-mode-tracker.js\"",
+        "timeout": 15
+      }
+    ]
+  }
+}

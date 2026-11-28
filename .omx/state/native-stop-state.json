@@ -1,0 +1,44 @@
+{
+  "sessions": {
+    "019f82a5-7f15-7983-9f41-dfd454ee9413": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|đã hoàn thành plan codex opt-in lifecycle. kết quả chính: - `defaultmode=off`: `sessionstart` chỉ tạo state `off`, không inject ruleset. - khi gõ `$ponytail full`, `userpromptsubmit` inject đúng một `ponytail base` và một `ponytail control full`. - chuyển `lite → full` không xóa context cũ và không inject lại base. hook chỉ append control `full` mới; control mới ghi rõ nó supersede control cũ. - `off → active`, `compact`, `clear`, `resume` và subagent đều có lifecycle riêng. - state được cô lập theo `sha256(session_id)`, không còn dùng flag global cho codex. - one-shot skills như review/audit/debt/gain/help không thay đổi persistent mode. - claude, qoder, copilot và các host cũ giữ nguyên hành vi. các phần quan trọng: - [ponytail-codex-session.js](/users/dale/desktop/workspace/opensources/ponytail/hooks/ponytail-codex-session.js:103) - [ponytail-instructions.js](/users/dale/desktop/workspace/opensources/ponytail/hooks/ponytail-instructions.js:112) - [ponytail-mode-tracker.js](/users/dale/desktop/workspace/opensources/ponytail/hooks/ponytail-mode-tracker.js) - [build-codex-skills.js](/users/dale/desktop/workspace/opensources/ponytail/scripts/build-codex-skills.js) - [codex-lifecycle.test.js](/users/dale/desktop/workspace/opensources/ponytail/tests/codex-lifecycle.test.js:149) - [codex lifecycle docs](/users/dale/desktop/workspace/opensources/ponytail/docs/agent-portability.md:34) verification cuối: - root: 107/107 pass - pi: 23/23 pass - mcp: 3/3 pass - hook compatibility, windows no-hang, generated-skill drift, syntax và `git diff --check`: pass - thorough architecture review: approved - cleanup pass: bỏ import chết, gom logic repair trùng lặp, làm generator an toàn trước lỗi render chưa commit. manual smoke trên một bản plugin codex được cài thực tế chưa chạy; toàn bộ lifecycle tương ứng đã được kiểm thử bằng codex-shaped hook payload thực.",
+        "first_seen_at": "2026-07-21T11:02:22.023Z",
+        "last_seen_at": "2026-07-21T11:02:22.023Z",
+        "repeat_count": 1,
+        "last_turn_id": "019f843b-8c0c-7aa3-99c1-f988046d2658",
+        "last_thread_id": null
+      }
+    },
+    "019f8597-027c-7d61-97d3-b9ef2e0825a2": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|cách test chắc nhất: test hook output, vì prompt inject là hidden `additionalcontext`, không luôn hiện trong ui. chạy trong repo: ```bash cd /users/dale/desktop/workspace/opensources/ponytail tmp=\"$(mktemp -d)\" export plugin_data=\"$tmp/plugin-data\" export ponytail_default_mode=off export copilot_plugin_data= export qoder_session_id= printf '%s' '{\"session_id\":\"manual-test\",\"hook_event_name\":\"userpromptsubmit\",\"prompt\":\"$ponytail full\"}' \\ | node hooks/ponytail-mode-tracker.js \\ | node -e 'const fs=require(\"fs\"); const o=json.parse(fs.readfilesync(0,\"utf8\")); const c=o.hookspecificoutput?.additionalcontext || \"\"; console.log(o.systemmessage); console.log(c.match(/^ponytail base.*$/m)?.[0]); console.log(c.match(/^ponytail control.*mode=full.*$/m)?.[0]); console.log(c.includes(\"## the ladder\") ? \"rules injected\" : \"missing rules\"); process.exit(c.includes(\"ponytail base\") && /ponytail control.*mode=full/m.test(c) ? 0 : 1);' ``` expected kiểu này: ```text ponytail:full ponytail base hash=... ponytail control generation=... revision=... mode=full base=... rules injected ``` test trong codex thật: ```bash npm run codex:local ``` rồi restart codex, mở `/hooks`, trust hooks, start thread mới, gửi: ```text $ponytail full ``` nếu thấy `ponytail:full` và hook test ở trên pass thì prompt đã inject. hidden prompt không nhất thiết hiện trực tiếp trong chat ui.",
+        "first_seen_at": "2026-07-22T03:45:25.596Z",
+        "last_seen_at": "2026-07-22T03:45:25.596Z",
+        "repeat_count": 1,
+        "last_turn_id": "019f87ec-d93a-7f52-b272-4e312f76f71c",
+        "last_thread_id": null
+      }
+    },
+    "019f87ee-ea63-7420-baef-2074bd36a566": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|ponytail default is now off for new sessions. current session mode remains as-is unless you also want it stopped here.",
+        "first_seen_at": "2026-07-22T03:47:49.061Z",
+        "last_seen_at": "2026-07-22T03:47:49.061Z",
+        "repeat_count": 1,
+        "last_turn_id": "019f87ef-bfb7-74b0-a75b-d0f96f1ac883",
+        "last_thread_id": null
+      }
+    },
+    "019f87ef-f70b-7890-9d78-65fe7ec6f7e5": {
+      "ordinary_no_progress_guard": {
+        "fingerprint": "ordinary|ponytail is now off for this thread.",
+        "first_seen_at": "2026-07-22T03:50:54.318Z",
+        "last_seen_at": "2026-07-22T03:50:54.318Z",
+        "repeat_count": 1,
+        "last_turn_id": "019f87f2-91ef-77c0-a774-e0a570839ef6",
+        "last_thread_id": null
+      }
+    }
+  }
+}

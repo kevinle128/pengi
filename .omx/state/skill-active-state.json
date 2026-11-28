@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "active": false,
+  "skill": "ralph",
+  "keyword": "$oh-my-codex:ralph",
+  "phase": "reviewing",
+  "activated_at": "2026-07-21T10:54:54.992Z",
+  "updated_at": "2026-07-21T11:01:46.247Z",
+  "source": "keyword-detector",
+  "input_lock": null,
+  "active_skills": []
+}
