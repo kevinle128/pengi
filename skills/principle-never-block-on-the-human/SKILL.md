@@ -13,3 +13,4 @@ The human supervises asynchronously. Agents must stay unblocked. Make reasonable
 - Irreversible actions (force-push, delete production data, send external messages) still require confirmation.
 - Reversible actions (write code, edit notes, split tasks) should proceed without blocking.
 - Product direction comes from the human. Execution should not block.
+- Adding a capability nobody asked for is product direction, not execution. Propose it; do not build it and present it after. This holds most of all for a capability that can hide, take over, or destroy shared data.
