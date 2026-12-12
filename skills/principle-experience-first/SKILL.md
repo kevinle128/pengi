@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 When implementation convenience conflicts with user delight, choose delight.
 
-- Every feature, control, and option must be justified
+- Every feature, control, and option must be justified, and only the requester or an approved design can justify it. An idea of yours is a proposal: list it apart from the requested scope and build it only after the requester accepts it.
 - Ship less, ship better (polished experience with three features beats rough one with ten)
 - Prototype before committing (design decisions are cheaper in throwaway HTML than production code)
 - Get the details right (transitions, alignment, spacing, feedback, error states)
