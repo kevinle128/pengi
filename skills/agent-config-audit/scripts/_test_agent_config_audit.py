@@ -383,6 +383,9 @@ def main() -> int:
         check("pin unit: neighbour's version in a lock block",
               cu('dependencies = [\n { name = "agent-framework" },\n { name = "numpy", version = "1.26.2" },\n]\n',
                  "pypi", "block") == [])
+        check("pin unit: Poetry quoted pin", cu('agent-framework = "1.26.1"\n', "pypi", "line")
+              == ["agent-framework 1.26.1"])
+        check("pin unit: Poetry caret is not a pin", cu('agent-framework = "^1.26.1"\n', "pypi", "line") == [])
         check("placeholder unit: low-variety key body ignored",
               aca._classify("anthropic", "sk-" + "ant-api03-" + "Zq7" * 12) is None)
         check("placeholder unit: real-looking key kept", aca._classify("anthropic", HIST["anthropic"]) is not None)
@@ -479,6 +482,20 @@ def main() -> int:
               == {"evil-repo", "clean-repo"})
 
         check("scan changed no file", tree_hash(pathlib.Path(td)) == before)
+
+    hook_path = pathlib.Path(__file__).parent.parent / "references" / "secrets-guard-hook.py"
+    hook: dict = {"__name__": "hook"}
+    exec(compile(hook_path.read_text(encoding="utf-8"), str(hook_path), "exec"), hook)
+    sec, rm = hook["is_secret_access"], hook["is_dangerous_rm"]
+    check("hook: template alone allowed", not sec("Bash", {"command": "cat .env.example"}))
+    check("hook: template plus .env blocked", sec("Bash", {"command": "cat .env.example .env"}))
+    check("hook: template plus aws blocked", sec("Bash", {"command": "cat .env.example ~/.aws/credentials"}))
+    check("hook: grep template plus secret blocked", sec("Grep", {"pattern": "x", "path": ".env.example .env"}))
+    check("hook: grep template allowed", not sec("Grep", {"pattern": "x", "path": ".env.example"}))
+    for c in ("rm -rf x", "rm -r -f x", "rm --recursive -f x", "rm -f --recursive x", "rm -R -f x"):
+        check(f"hook: blocks {c}", rm("Bash", {"command": c}))
+    for c in ("rm -r x", "rm -f x", "ls -rf"):
+        check(f"hook: allows {c}", not rm("Bash", {"command": c}))
 
     src = pathlib.Path(aca.__file__).read_text(encoding="utf-8")
     tree = ast.parse(src)

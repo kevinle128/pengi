@@ -79,6 +79,12 @@ def _is_template(path: str) -> bool:
     return path.endswith(ENV_TEMPLATE_SUFFIXES)
 
 
+def _strip_templates(text: str) -> str:
+    """Drop each template path token, so a template next to a real secret still blocks."""
+    ends = "|".join(re.escape(x) for x in ENV_TEMPLATE_SUFFIXES)
+    return re.sub(rf"\S*(?:{ends})(?=[\s;|&<>()]|$)", " ", text, flags=re.IGNORECASE)
+
+
 def _normalize(command: str) -> str:
     """Collapse the cheap ways of spelling the same command.
 
@@ -109,7 +115,7 @@ def is_secret_access(tool_name: str, tool_input: dict) -> bool:
     # Search tools: block reading secrets out via a pattern or a scoped path.
     if tool_name in ("Grep", "Glob"):
         target = f"{tool_input.get('pattern', '')} {tool_input.get('path', '')}".replace("\\", "/")
-        return bool(SECRET_PATH.search(target)) and ".env.example" not in target
+        return bool(SECRET_PATH.search(_strip_templates(target)))
 
     # Shell: the command may name a credential file OR dump the environment.
     if tool_name in ("Bash", "PowerShell"):
@@ -119,7 +125,7 @@ def is_secret_access(tool_name: str, tool_input: dict) -> bool:
         for command in (raw, _normalize(raw)):
             if any(p.search(command) for p in ENV_DUMP):
                 return True
-            if SECRET_PATH.search(command) and ".env.example" not in command:
+            if SECRET_PATH.search(_strip_templates(command)):
                 return True
         return False
 
@@ -131,13 +137,13 @@ def is_dangerous_rm(tool_name: str, tool_input: dict) -> bool:
     if tool_name not in ("Bash", "PowerShell"):
         return False
     command = " ".join(str(tool_input.get("command", "")).lower().split())
-    # rm with both recursive and force flags, in any order / spelling.
-    return bool(
-        re.search(r"\brm\b.*-[a-z]*r[a-z]*f", command)
-        or re.search(r"\brm\b.*-[a-z]*f[a-z]*r", command)
-        or re.search(r"\brm\b.*--recursive.*--force", command)
-        or re.search(r"\brm\b.*--force.*--recursive", command)
-    )
+    # rm with both recursive and force flags, in any order, joined or separate.
+    m = re.search(r"\brm\b(.*)", command)
+    if not m:
+        return False
+    flags = [t for t in m.group(1).split() if t.startswith("-")]
+    short = "".join(t[1:] for t in flags if not t.startswith("--"))
+    return ("r" in short or "--recursive" in flags) and ("f" in short or "--force" in flags)
 
 
 def main() -> None:

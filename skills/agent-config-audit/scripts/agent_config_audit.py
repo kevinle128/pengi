@@ -660,6 +660,7 @@ def compromised_in_text(text: str, eco: str, mode: str) -> list[str]:
                 exact = [
                     rf"\s*(?:\[[^\]\n]*\])?\s*===?\s*{ev}(?![\w.])",          # requirements, pyproject: ==1.26.1
                     rf"[@/]{ev}(?![\w.])",                                      # pnpm, bun, npm keys: @1.26.1
+                    rf"[\"']?\s*=\s*(?:\{{\s*version\s*=\s*)?[\"']={{0,3}}{ev}[\"']",  # Poetry: = "1.26.1"
                 ]
                 if mode == "block":
                     exact += [
