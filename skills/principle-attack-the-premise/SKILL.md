@@ -1,7 +1,7 @@
 ---
 name: principle-attack-the-premise
 description: "Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Attack the Premise
@@ -13,3 +13,5 @@ When two or more fixes that share one premise have failed the same gate, suspect
 - If the evidence contradicts the premise, look for what the failures share that it did not predict. If one part always lands on the losing side, change what puts it there instead of adding a mechanism that cleans up after it.
 
 Do not start the next fix before the premise is written down and tested.
+
+**Next:** When the premise is false and you look for the real fault → **principle-fix-root-causes**. When a correction keeps coming back → **principle-encode-lessons-in-structure**.

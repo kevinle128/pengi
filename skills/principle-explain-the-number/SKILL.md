@@ -1,7 +1,7 @@
 ---
 name: principle-explain-the-number
 description: "Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Explain the Number
@@ -12,3 +12,5 @@ disable-model-invocation: true
 - **Keep the run count, the spread, and the limiter with the number.**
 
 For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For an eval result, ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters.
+
+**Next:** When the number shows a fault → **principle-fix-root-causes**. When you report the result → **principle-prove-it-works**.

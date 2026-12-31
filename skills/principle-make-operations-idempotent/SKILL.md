@@ -1,7 +1,7 @@
 ---
 name: principle-make-operations-idempotent
 description: "Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Make Operations Idempotent
@@ -13,3 +13,5 @@ Derive each step from the state that exists, not from what the previous run mean
 Anything a run leaves behind (a lock, a temporary file, a half-written record, a claimed job) must be recognizable as stale by the next run, by evidence that holds wherever the previous run could have stopped. Write to a temporary path and rename it into place.
 
 The test: what happens if this runs twice? What if the previous run crashed at every possible point? If the answer depends on what was left behind, add a reconciliation step.
+
+**Next:** When two runs can work at the same time → **principle-separate-before-serializing-shared-state**. When you test a second run or a crash → **principle-test-behavior-not-implementation**.

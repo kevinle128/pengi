@@ -1,7 +1,7 @@
 ---
 name: principle-type-system-discipline
 description: "Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Type System Discipline
@@ -13,3 +13,5 @@ Make the compiler reject impossible states, mismatched primitives, and unhandled
 - **Derive types from authoritative schemas.** When a schema file owns a shape, derive the type from it instead of hand-rolling a parallel one.
 
 For TypeScript syntax, see the **typescript-best-practices** skill.
+
+**Next:** When the data comes from outside → **principle-boundary-discipline**. When types show states or cases → **principle-model-the-domain**.

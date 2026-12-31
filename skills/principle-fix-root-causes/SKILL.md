@@ -1,7 +1,7 @@
 ---
 name: principle-fix-root-causes
 description: "Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Fix Root Causes
@@ -12,3 +12,5 @@ Fix the fault, not the place where it surfaced. The root cause is the first plac
 - Ask whether the state that triggered the symptom is legitimate. If it is, handle it where the code broke. If it should never exist, a check there hides the bug, so find what produced it. Guards, retries, swallowed errors, clamped values, and discarded state are the usual ways to hide a bug.
 - Fix the pattern, not the instance. Find every place with the same fault.
 - If the deciding fact took a deep dig, propose the cheap, always-on signal that would have shown it at first look.
+
+**Next:** When two fixes failed → **principle-attack-the-premise**. When you write the test for the fault → **principle-test-behavior-not-implementation**. Before you say it is fixed → **principle-prove-it-works**.

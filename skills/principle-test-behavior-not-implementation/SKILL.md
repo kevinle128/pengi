@@ -1,7 +1,7 @@
 ---
 name: principle-test-behavior-not-implementation
 description: "Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals or the current data change."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Test Behavior, Not Implementation
@@ -31,3 +31,5 @@ Two tests that were pinned to today's data:
 
 - **A price.** The rule is "buying takes the configured price". Every price was 0, so the test accepted only "nothing is taken". Set a price to 1 and the code correctly takes 1, but the test fails. Write the test with its own prices: price 0 takes 0, price 1 takes 1.
 - **A list of rows.** The rule is "each building has a complete item row". On the day the test was written, 13 buildings had an incomplete row, so the test expected exactly those 13. A new data version completed them, and the test failed although the code was correct. Write the test with its own small data: one complete row and one incomplete row, and only the incomplete one is reported.
+
+**Next:** When a test finds a fault → **principle-fix-root-causes**. When all tests pass → **principle-prove-it-works**.
