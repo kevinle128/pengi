@@ -9,6 +9,8 @@ const root = path.join(__dirname, '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'hooks/claude-codex-hooks.json'), 'utf8'));
 // Claude Code replaces a longer hook output with a preview of about 2,000 characters.
 const LIMIT = 10000;
+// Codex gives the model about 2,500 tokens of one hook output, at 4 bytes a token, and cuts the middle out.
+const CODEX_LIMIT_BYTES = 10000;
 
 function tempDir(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pengi-limit-'));
@@ -86,8 +88,14 @@ for (const [host, hostEnv] of [
   });
 }
 
-test('Codex gets the rules once', (t) => {
-  const [first, ...others] = runEvent(t, 'SessionStart', 'full', { PLUGIN_DATA: tempDir(t) });
-  assert.match(first, /Never cut:/);
-  assert.equal(others.join(''), '');
-});
+for (const mode of ['lite', 'full', 'ultra']) {
+  test(`Codex gets the rules once and uncut in ${mode} mode`, (t) => {
+    const env = { PLUGIN_DATA: tempDir(t) };
+    const [first, ...others] = runEvent(t, 'SessionStart', mode, env);
+    assert.match(first, /Never cut:/);
+    assert.match(first, new RegExp(`pengi is active at \\*\\*${mode}\\*\\* intensity\\.\\nComplete mode semantics: \\S`));
+    assert.equal(others.join(''), '');
+    const bytes = Buffer.byteLength(first);
+    assert.ok(bytes <= CODEX_LIMIT_BYTES, `the hook printed ${bytes} bytes`);
+  });
+}
