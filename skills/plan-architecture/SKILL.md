@@ -10,7 +10,7 @@ The request says what to build. This skill decides how to approach it, together 
 
 When a step names a principle, open that principle skill and use it for the step.
 
-1. **Look first.** Read the request, the documents and the code it touches. List what the system already has that can do the job → **principle-redesign-from-first-principles**. Ask only what you cannot find there.
+1. **Look first.** Read the request, the documents and the code it touches. List what the system already has that can do the job → **principle-redesign-from-first-principles**. Ask only what you cannot find there. When you do not know what matters most to the human (speed, cost, quality, time), ask that first, without a suggested answer, because it decides which option is best.
 2. **Find the open decisions.** Go through this list and say which points do not apply:
    - the approach → **principle-exhaust-the-design-space**
    - a library or a service: fit, maturity, and what the human already uses
