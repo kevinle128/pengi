@@ -110,7 +110,8 @@ function withoutSections(body, sectionNames) {
 }
 
 function getCodexBaseContent() {
-  const commonRules = withoutSections(canonicalSkillBody(), ['Persistence', 'Intensity']);
+  // The control carries the text of the active level, so the table of all levels is not repeated here.
+  const commonRules = withoutSections(canonicalSkillBody(), ['Levels']);
   return 'This base supersedes every earlier pengi BASE. Apply it only when the latest pengi CONTROL names this base hash.\n\n' +
     commonRules;
 }
