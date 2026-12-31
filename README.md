@@ -56,7 +56,7 @@ In addition to the 6 core skills above, pengi ships 44 modular skills and script
 
 - **24 Principles (`skills/principle-*/`):** Leaf principles covering architecture (`model-the-domain`, `boundary-discipline`, `type-system-discipline`, `make-operations-idempotent`, `migrate-callers-then-delete-legacy-apis`, `separate-before-serializing-shared-state`), execution (`laziness-protocol`, `foundational-thinking`, `redesign-from-first-principles`, `attack-the-premise`, `subtract-before-you-add`, `minimize-reader-load`, `outcome-oriented-execution`, `experience-first`, `exhaust-the-design-space`, `build-the-lever`), verification (`prove-it-works`, `fix-root-causes`, `sequence-verifiable-units`, `test-behavior-not-implementation`, `explain-the-number`), delegation (`guard-the-context-window`, `never-block-on-the-human`), and meta (`encode-lessons-in-structure`).
 - **20 Playbooks (`skills/pengi/playbooks/`):** Step-by-step checklists for `investigation`, `bug-fix`, `perf-issue`, `hillclimb`, `runtime-forensics`, `trace-forensics`, `feature`, `refactoring`, `prototype`, `visual-parity`, `authoring-a-skill`, `eval`, `babysit`, `shipping`, `autonomous-run`, `session-pickup`, `pause-safely`, `multi-phase-plan`, `worktree-cleanup`, and `opening-a-pr`.
-- **Workflow & engineering skills:** `architect`, `figure-it-out`, `why`, `tdd`, `correct`, `no-comments`, `unslop`, `technical-writing`, `show-me-your-work`, `typescript-best-practices`, `benchmark-checklist`.
+- **Workflow & engineering skills:** `architect`, `plan-architecture`, `figure-it-out`, `why`, `tdd`, `correct`, `no-comments`, `no-prose`, `reframe`, `unslop`, `technical-writing`, `show-me-your-work`, `typescript-best-practices`, `benchmark-checklist`.
 - **Verification & surface-control skills:** `verify-this`, `control-cli`, `control-ui`, `create-verification-skill`, `maintain-verification-skill`, `create-formal-verification-skill`, `maintain-formal-verification-skill`, `statechart`.
 - **Utility scripts:**
   - `skills/pengi/scripts/watch-pr/watch-pr` — Bun CLI for monitoring GitHub PRs and stacked PR queues.
@@ -129,5 +129,6 @@ Built on the open-source foundations of:
 
 - [ponytail](https://github.com/DietrichGebert/ponytail) (MIT) — lazy senior dev ruleset, multi-agent adapters, hooks, and band UI.
 - [pstack](https://github.com/poteto/pstack) (MIT) — engineering principles, playbooks, verification skills, and utility scripts.
+- [plan-architecture](https://github.com/coleam00/skills) (MIT) — how to bring a technical decision to the human: options, trade-offs, a recommendation, and a spike.
 
 Licensed under the [MIT License](LICENSE).

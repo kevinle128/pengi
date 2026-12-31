@@ -1,7 +1,7 @@
 ---
 name: principle-build-the-lever
 description: "Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Build the Lever
@@ -12,3 +12,5 @@ When the work isn't trivial, build the tool that does it (a codemod, script, gen
 - A deterministic tool beats fan-out. When you do fan out, write the recipe, the verification contract, and the fences as one skill the delegates read and cannot edit.
 - Applying this produces a file. No script, codemod, generator, or delegate skill in the diff means you didn't apply it. Commit it when the work outlives the session.
 - Build the smallest script that does or proves the job, never a framework.
+
+**Next:** When you run the tool over many units → **principle-sequence-verifiable-units**. When you trust its result → **principle-prove-it-works**.

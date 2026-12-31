@@ -1,7 +1,7 @@
 ---
 name: principle-subtract-before-you-add
 description: "Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Subtract Before You Add
@@ -16,3 +16,5 @@ Make simplification a continual investment. Leave the design slightly simpler an
 - No speculative validators, parsers, or guards beyond what the spec demands
 - Simplify prompts (remove redundant instructions, excessive templates)
 - When a reference has no novel content, delete it rather than leaving a stub
+
+**Next:** When what you remove still has callers → **principle-migrate-callers-then-delete-legacy-apis**. When you build on the simpler base → **principle-laziness-protocol**.

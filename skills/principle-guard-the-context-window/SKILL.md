@@ -1,7 +1,7 @@
 ---
 name: principle-guard-the-context-window
 description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Guard the Context Window
@@ -10,3 +10,5 @@ disable-model-invocation: true
 
 **Pattern:**
 - **Size phases and cap scope.** Limit files per phase, set turn budgets, account for mechanism costs.
+
+**Next:** When you split the work into phases → **principle-sequence-verifiable-units**. When the same bulk step comes back → **principle-build-the-lever**.

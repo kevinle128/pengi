@@ -1,7 +1,7 @@
 ---
 name: principle-redesign-from-first-principles
 description: "Apply before you design, split into tasks, delegate, or ask the user about a new table, function, service, or flow, and when integrating a new requirement into an existing design. See what the system already has and reuse it first, then design."
-disable-model-invocation: true
+disable-model-invocation: false
 ---
 
 # Redesign From First Principles
@@ -16,3 +16,5 @@ When integrating a change, don't bolt it onto the existing design. Redesign as i
 - Think about the whole redesign, then deliver it incrementally
 
 This is the method for preserving option value when integrating changes into an existing design.
+
+**Next:** When you choose the data shape → **principle-foundational-thinking**. When more than one design is possible → **principle-exhaust-the-design-space**. When you need a decision → **principle-never-block-on-the-human**.
