@@ -1,5 +1,5 @@
 name: pengi
-version: 5.3.9
+version: 5.3.10
 description: Lazy senior dev mode for Hermes Agent, always-on context, bundled skills, and slash commands.
 author: Dietrich Gebert
 provides_hooks:
@@ -13,6 +13,8 @@ provides_commands:
   - pengi-gain
   - pengi-help
 provides_skills:
+  - ablate-ai-layer
+  - agent-config-audit
   - architect
   - benchmark-checklist
   - control-cli
@@ -58,6 +60,7 @@ provides_skills:
   - principle-test-behavior-not-implementation
   - principle-type-system-discipline
   - reframe
+  - rules-check-drift
   - show-me-your-work
   - statechart
   - tdd
