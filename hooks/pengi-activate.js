@@ -30,10 +30,18 @@ const {
 const claudeDir = getClaudeDir();
 const settingsPath = path.join(claudeDir, 'settings.json');
 
+// Claude Code cuts the output of one hook at 10,000 characters down to a short preview,
+// and the ruleset alone is close to that. The limit is per hook, so the shared manifest runs
+// this script twice: --rules prints the ruleset, --extras the codebase map and the statusline
+// nudge. Every other host keeps one output, and --extras stays silent there.
+const isClaude = !isCodex && !isCopilot && !isCursor && !isCodeBuddy && !isAntigravity;
+const extrasOnly = process.argv.includes('--extras');
+const rulesOnly = isClaude && process.argv.includes('--rules');
+
 function activate(mode, mapRoot) {
   // "off" mode — skip activation entirely, don't write flag or emit rules
   if (mode === 'off') {
-    clearMode();
+    if (!extrasOnly) clearMode();
     process.exit(0);
   }
 
@@ -53,20 +61,20 @@ function activate(mode, mapRoot) {
   }
 
   // 1. Write flag file
-  try {
+  if (!extrasOnly) try {
     setMode(mode);
   } catch (e) {
     // Silent fail -- flag is best-effort, don't block the hook
   }
 
   // 2. Emit the pengi ruleset, filtered to the active intensity level.
-  let output = getpengiInstructions(mode);
+  let output = extrasOnly ? '' : getpengiInstructions(mode);
 
   // 2b. Codebase map: what already exists, so "reuse first" costs no search. Fail open: the map
   // gets 3 s, well inside the 15 s hook limit, so a stalled map never costs the rules (#1079, #1157).
   // shortcut: a map slower than 3 s is still dropped; a cached per-repo map would lift that if it shows up.
   // agy's cwd is the hooks.json directory, so an empty map root must not be indexed.
-  if (mode !== 'review' && process.env.pengi_MAP !== '0' && (!isAntigravity || mapRoot)) try {
+  if (!rulesOnly && mode !== 'review' && process.env.pengi_MAP !== '0' && (!isAntigravity || mapRoot)) try {
     const mapArgs = [path.join(__dirname, 'pengi-map.js')];
     // agy runs the hook from the hooks.json directory, not the project.
     if (mapRoot) mapArgs.push(mapRoot);
@@ -77,7 +85,7 @@ function activate(mode, mapRoot) {
   } catch (e) { /* no map */ }
 
   // 3. Detect missing statusline config — nudge Claude to help set it up
-  if (!isCodex && !isCopilot && !isCursor && !isCodeBuddy && !isAntigravity) try {
+  if (isClaude && !rulesOnly) try {
     const isWindows = process.platform === 'win32';
     let statusCommand = null;
     if (fs.existsSync(settingsPath)) {
@@ -173,7 +181,7 @@ function activate(mode, mapRoot) {
   }
 
   try {
-    writeHookOutput('SessionStart', mode, output);
+    writeHookOutput('SessionStart', mode, output.trimStart());
   } catch (e) {
     // Silent fail — stdout closed/EPIPE at hook exit must not surface as a hook failure
   }
@@ -189,6 +197,7 @@ let done = false;
 function finish() {
   if (done) return;
   done = true;
+  if (extrasOnly && !isClaude) return;
   let payload = null;
   try {
     // Strip UTF-8 BOM some shells prepend when piping (breaks JSON.parse)

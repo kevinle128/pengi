@@ -6,9 +6,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/pengi-activate.js'))\"",
+            "command": "node -e \"process.argv.push('--rules');require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/pengi-activate.js'))\"",
             "timeout": 15,
             "statusMessage": "Loading pengi mode..."
+          },
+          {
+            "type": "command",
+            "command": "node -e \"process.argv.push('--extras');require(require('path').join(process.env.CLAUDE_PLUGIN_ROOT.split(String.fromCharCode(92)).join('/'), 'hooks/pengi-activate.js'))\"",
+            "timeout": 15,
+            "statusMessage": "Loading codebase map..."
           }
         ]
       }
