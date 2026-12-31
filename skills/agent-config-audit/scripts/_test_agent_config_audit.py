@@ -488,6 +488,8 @@ def main() -> int:
     exec(compile(hook_path.read_text(encoding="utf-8"), str(hook_path), "exec"), hook)
     sec, rm = hook["is_secret_access"], hook["is_dangerous_rm"]
     check("hook: template alone allowed", not sec("Bash", {"command": "cat .env.example"}))
+    check("hook: quoted template allowed", not sec("Bash", {"command": "cat \".env.example\" '.env.example'"}))
+    check("hook: quoted template plus .env blocked", sec("Bash", {"command": "cat \".env.example\" \".env\""}))
     check("hook: template plus .env blocked", sec("Bash", {"command": "cat .env.example .env"}))
     check("hook: template plus aws blocked", sec("Bash", {"command": "cat .env.example ~/.aws/credentials"}))
     check("hook: grep template plus secret blocked", sec("Grep", {"pattern": "x", "path": ".env.example .env"}))

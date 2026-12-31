@@ -82,7 +82,7 @@ def _is_template(path: str) -> bool:
 def _strip_templates(text: str) -> str:
     """Drop each template path token, so a template next to a real secret still blocks."""
     ends = "|".join(re.escape(x) for x in ENV_TEMPLATE_SUFFIXES)
-    return re.sub(rf"\S*(?:{ends})(?=[\s;|&<>()]|$)", " ", text, flags=re.IGNORECASE)
+    return re.sub(rf"\S*(?:{ends})(?=[\s;|&<>()'\"]|$)", " ", text, flags=re.IGNORECASE)
 
 
 def _normalize(command: str) -> str:
